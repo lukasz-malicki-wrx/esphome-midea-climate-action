@@ -159,6 +159,9 @@ void AirConditioner::publish_appliance_state_() {
 #endif
 }
 
+// Difference between indoor coil and room that tells heating from cooling, in degrees
+static constexpr float COIL_MARGIN = 3.0f;
+
 climate::ClimateAction AirConditioner::compute_action_() const {
   if (this->mode == ClimateMode::CLIMATE_MODE_OFF)
     return climate::CLIMATE_ACTION_OFF;
@@ -179,9 +182,15 @@ climate::ClimateAction AirConditioner::compute_action_() const {
     case ClimateMode::CLIMATE_MODE_DRY:
       return climate::CLIMATE_ACTION_DRYING;
     default:
-      // HEAT_COOL: the unit does not say which way it runs, but the condenser is always the warmer coil
-      return e.indoor_coil_temperature > e.outdoor_coil_temperature ? climate::CLIMATE_ACTION_HEATING
-                                                                    : climate::CLIMATE_ACTION_COOLING;
+      // HEAT_COOL: the unit does not say which way it runs, but the indoor coil gets warmer or colder than the room
+      if (e.indoor_coil_temperature > this->current_temperature + COIL_MARGIN)
+        return climate::CLIMATE_ACTION_HEATING;
+      if (e.indoor_coil_temperature < this->current_temperature - COIL_MARGIN)
+        return climate::CLIMATE_ACTION_COOLING;
+      // Too close to tell, e.g. right after the compressor started
+      if (this->action == climate::CLIMATE_ACTION_HEATING || this->action == climate::CLIMATE_ACTION_COOLING)
+        return this->action;
+      return climate::CLIMATE_ACTION_IDLE;
   }
 }
 
