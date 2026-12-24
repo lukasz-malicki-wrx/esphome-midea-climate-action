@@ -9,6 +9,7 @@
 
 #include "esphome/core/defines.h"
 #include "appliance_base.h"
+#include "esphome/components/climate/climate.h"
 #include "esphome/components/sensor/sensor.h"
 #ifdef USE_BINARY_SENSOR
 #include "esphome/components/binary_sensor/binary_sensor.h"

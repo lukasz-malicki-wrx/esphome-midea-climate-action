@@ -94,8 +94,7 @@ void AirConditioner::request_appliance_data_() {
       this->outdoor_coil_temperature_sensor_ != nullptr || this->discharge_temperature_sensor_ != nullptr)
     b.request_group(MideaGroup::MIDEA_GROUP_1);
   bool group2 = this->indoor_fan_speed_sensor_ != nullptr || this->indoor_fan_target_speed_sensor_ != nullptr;
-  bool group5 =
-      this->report_action_ || this->indoor_humidity_sensor_ != nullptr || this->outdoor_fan_speed_sensor_ != nullptr;
+  bool group5 = this->indoor_humidity_sensor_ != nullptr || this->outdoor_fan_speed_sensor_ != nullptr;
 #ifdef USE_BINARY_SENSOR
   group2 |= this->water_pump_binary_sensor_ != nullptr;
   group5 |= this->defrost_binary_sensor_ != nullptr;
@@ -169,6 +168,7 @@ climate::ClimateAction AirConditioner::compute_action_() const {
   if (this->mode == ClimateMode::CLIMATE_MODE_FAN_ONLY)
     return climate::CLIMATE_ACTION_FAN;
   const auto &e = this->base_.get_appliance_state();
+  // Known only when an entity polls group 5; without it a defrost shows as heating, or as cooling in HEAT_COOL
   if (e.defrost > 0)
     return climate::CLIMATE_ACTION_DEFROSTING;
   // Also false for NAN: before the first group 1 reply, or when the unit never sends one
