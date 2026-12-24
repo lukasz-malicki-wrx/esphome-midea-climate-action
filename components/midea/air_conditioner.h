@@ -38,7 +38,7 @@ enum class DisplayControl : uint8_t {
 // byte 0 is the message ID (0xC0, 0xC1), the last byte is the CRC8 and the one before it the
 // message counter.
 
-/// Optional C1 group data reports. Each is polled only when an entity that needs it is configured.
+/// Optional C1 group data reports. Each is polled only when an entity or option needs it.
 enum class MideaGroup : uint8_t {
   MIDEA_GROUP_1 = 0,   // compressor and refrigerant circuit
   MIDEA_GROUP_2 = 1,   // indoor fan and condensate pump
@@ -154,7 +154,7 @@ class AirConditioner final : public ApplianceBase<Appliance>, public climate::Cl
   void dump_config() override;
   void set_display_control(DisplayControl control) { this->display_control_ = control; }
   // Report the climate action; needs the compressor state, so it adds the group 1 query
-  void set_climate_action(bool enabled) { this->climate_action_ = enabled; }
+  void set_report_action(bool report_action) { this->report_action_ = report_action; }
   void on_status_change() override;
 
   /* ############### */
@@ -185,7 +185,7 @@ class AirConditioner final : public ApplianceBase<Appliance>, public climate::Cl
   void request_appliance_data_();
   void publish_appliance_state_();
   climate::ClimateAction compute_action_() const;
-  bool climate_action_{false};
+  bool report_action_{false};
   bool frost_protection_set_{false};
   DisplayControl display_control_{DisplayControl::DISPLAY_CONTROL_AUTO};
 };

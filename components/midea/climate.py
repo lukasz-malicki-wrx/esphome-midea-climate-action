@@ -220,8 +220,7 @@ async def to_code(config):
         await cg.add_variable(var.set_transmitter, config[CONF_TRANSMITTER_ID])
     cg.add(var.set_beeper_feedback(config[CONF_BEEPER]))
     cg.add(var.set_autoconf(config[CONF_AUTOCONF]))
-    if config[CONF_CLIMATE_ACTION]:
-        cg.add(var.set_climate_action(True))
+    cg.add(var.set_report_action(config[CONF_CLIMATE_ACTION]))
     cg.add(var.set_display_control(config[CONF_DISPLAY_CONTROL]))
     cg.add_optional(var.set_supported_modes, config.get(CONF_SUPPORTED_MODES))
     if CONF_SUPPORTED_SWING_MODES in config:
